@@ -43,7 +43,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
     <!-- CI-friendly versioning -->
     <revision>1.5.1</revision>
-    <!-- changelist default is -SNAPSHOT; override with -Dchangelist= for releases -->
+    <!-- changelist default is -1; CI overrides it with -Dchangelist= -->
     <changelist>-1</changelist>
   </properties>
 
@@ -71,23 +71,5 @@ SPDX-License-Identifier: AGPL-3.0-only
       <snapshots><enabled>true</enabled></snapshots>
     </repository>
   </repositories>
-
-  <profiles>
-    <profile>
-      <id>dev</id>
-      <activation>
-        <activeByDefault>true</activeByDefault>
-      </activation>
-      <properties>
-        <changelist>-1</changelist>
-      </properties>
-    </profile>
-    <profile>
-      <id>prod</id>
-      <properties>
-        <changelist>-1</changelist>
-      </properties>
-    </profile>
-  </profiles>
 
 </project>
