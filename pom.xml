@@ -42,7 +42,7 @@ SPDX-License-Identifier: AGPL-3.0-only
     <carbonio-user-management-rest-sdk.version>1.3.0-1</carbonio-user-management-rest-sdk.version>
 
     <!-- CI-friendly versioning -->
-    <revision>1.5.1</revision>
+    <revision>1.5.2</revision>
     <!-- changelist default is -1; CI overrides it with -Dchangelist= -->
     <changelist>-1</changelist>
   </properties>

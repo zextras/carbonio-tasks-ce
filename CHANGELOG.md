@@ -1,3 +1,9 @@
+## [1.5.2](https://github.com/zextras/carbonio-tasks-ce/compare/v1.5.1...v1.5.2) (2026-11-30)
+
+### Bug Fixes
+
+* [CO-4921] render the service-discover hcl from a packaged template ([#190](https://github.com/zextras/carbonio-tasks-ce/issues/190)) ([5ac79e9](https://github.com/zextras/carbonio-tasks-ce/commit/5ac79e96f3f664a936b3c2b858ec396c472c8025))
+
 ## [1.5.1](https://github.com/zextras/carbonio-tasks-ce/compare/v1.5.0...v1.5.1) (2026-10-20)
 
 ### Bug Fixes
