@@ -41,8 +41,8 @@ Keys are written without the `networking-config.` prefix.
 | `carbonio.service-discover.port` | `8500` | HTTP port of the local Consul agent |
 | `carbonio.service.host` | `127.78.0.16` | Address the HTTP server of the service binds to |
 | `carbonio.service.port` | `10000` | Port the HTTP server of the service listens on |
-| `carbonio.user-management.host` | `127.78.0.16` |  |
-| `carbonio.user-management.port` | `20001` |  |
+| `carbonio.user-management.host` | `127.78.0.16` | Host of the carbonio-user-management upstream (sidecar) |
+| `carbonio.user-management.port` | `20001` | Port of the carbonio-user-management upstream (sidecar) |
 
 ## Application Config
 
