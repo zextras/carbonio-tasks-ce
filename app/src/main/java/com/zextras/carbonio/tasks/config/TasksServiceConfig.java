@@ -23,10 +23,12 @@ public final class TasksServiceConfig {
     private NetworkingConfig() {}
 
     /** Host of the carbonio-user-management REST service. */
-    @ConfigKey public static final String USER_MANAGEMENT_HOST = "carbonio.user-management.host";
+    @ConfigKey(description = "Host of the carbonio-user-management upstream (sidecar)")
+    public static final String USER_MANAGEMENT_HOST = "carbonio.user-management.host";
 
     /** Port of the carbonio-user-management REST service. */
-    @ConfigKey public static final String USER_MANAGEMENT_PORT = "carbonio.user-management.port";
+    @ConfigKey(description = "Port of the carbonio-user-management upstream (sidecar)")
+    public static final String USER_MANAGEMENT_PORT = "carbonio.user-management.port";
 
     /** PostgreSQL host (must match the database extension's expected key). */
     @ConfigKey public static final String POSTGRES_HOST = "carbonio.postgresql.host";
