@@ -19,16 +19,16 @@ Overridable by `/etc/carbonio/tasks/config.properties`
 
 Keys are written without the `networking-config.` prefix.
 
-| Key | Default |
-| --- | ------- |
-| `carbonio.postgresql.host` | `127.78.0.16` |
-| `carbonio.postgresql.port` | `20000` |
-| `carbonio.service-discover.host` | `127.0.0.1` |
-| `carbonio.service-discover.port` | `8500` |
-| `carbonio.service.host` | `127.78.0.16` |
-| `carbonio.service.port` | `10000` |
-| `carbonio.user-management.host` | `127.78.0.16` |
-| `carbonio.user-management.port` | `20001` |
+| Key | Default | Description |
+| --- | ------- | ----------- |
+| `carbonio.postgresql.host` | `127.78.0.16` | Host of the PostgreSQL upstream (sidecar) |
+| `carbonio.postgresql.port` | `20000` | Port of the PostgreSQL upstream (sidecar) |
+| `carbonio.service-discover.host` | `127.0.0.1` | Host of the local Consul agent |
+| `carbonio.service-discover.port` | `8500` | HTTP port of the local Consul agent |
+| `carbonio.service.host` | `127.78.0.16` | Address the HTTP server of the service binds to |
+| `carbonio.service.port` | `10000` | Port the HTTP server of the service listens on |
+| `carbonio.user-management.host` | `127.78.0.16` |  |
+| `carbonio.user-management.port` | `20001` |  |
 
 ### Other keys in `/etc/carbonio/tasks/config.properties`
 
