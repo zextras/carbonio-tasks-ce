@@ -1,8 +1,23 @@
 # Default Configuration
 
+<!-- hand-written: start -->
+## Sidecar Config
+
+Overridable by `/etc/zextras/service-discover/carbonio-tasks.env`, one `KEY=value` per line.
+Invalid values are ignored and the default is used.
+The service-discover hcl is generated from a packaged template by `carbonio-tasks-setup`, which applies the changes: do not edit the hcl by hand.
+
+| Key | Default | Description |
+| --- | ------- | ----------- |
+| `CHECK_TIMEOUT` | `1s` | Timeout of the Consul health check |
+| `CHECK_INTERVAL` | `5s` | Interval between two Consul health checks |
+<!-- hand-written: end -->
+
 ## Networking Config
 
 Overridable by `/etc/carbonio/tasks/config.properties`
+
+Keys are written without the `networking-config.` prefix.
 
 | Key | Default |
 | --- | ------- |
@@ -15,23 +30,60 @@ Overridable by `/etc/carbonio/tasks/config.properties`
 | `carbonio.user-management.host` | `127.78.0.16` |
 | `carbonio.user-management.port` | `20001` |
 
+### Other keys in `/etc/carbonio/tasks/config.properties`
+
+Any other key is passed to Quarkus unchanged, with precedence over `application.properties`; environment variables and `-D` still win. A restart is needed.
+
+Keys that cannot be applied are ignored, with a warning in the journal: blank values, `carbonio.*` keys not declared above, keys written with the `networking-config.` prefix, profile-specific keys (`%...`), `application-config.*` (Consul KV) and `hierarchical-config.*` (admin panel).
+
+Keys the bootstrap derives are ignored only when it derives them; otherwise the value in this file applies:
+
+- `quarkus.http.host` and `quarkus.http.port`, from `carbonio.service.host` and `carbonio.service.port`;
+- `quarkus.thread-pool.max-threads`, `quarkus.thread-pool.queue-size`, `quarkus.http.limits.max-connections` and `quarkus.http.idle-timeout`, from the Consul KV keys `carbonio-tasks/server/*` when set;
+- when the database extension is installed, `quarkus.datasource.db-kind`, `jdbc.url`, `username` and `password` are always derived; the pool keys (`jdbc.min-size`, `jdbc.max-size`, `jdbc.max-lifetime`, `jdbc.idle-removal-interval`, `jdbc.leak-detection-interval`, `jdbc.foreground-validation-interval`) only when the matching Consul KV `db-pool-*` keys are set.
+
+#### Logging
+
+| Key | Default | If not set | Description |
+| --- | ------- | ---------- | ----------- |
+| `quarkus.log.level` | `INFO` |  | Root log level: OFF, FATAL, ERROR, WARN, INFO, DEBUG, TRACE or ALL |
+| `quarkus.log.category."<logger>".level` | *(not set)* | Quarkus default | Level of one logger and its children. Example: quarkus.log.category."com.zextras".level=DEBUG |
+| `quarkus.log.console.format` | `%d{yyyy-MM-dd HH:mm:ss,SSS} %-5p [%c] (%t) %s%e%n` |  | Format of the lines written to stdout (journald); %d{...} sets the date and time |
+| `quarkus.log.file.enabled` | `false` |  | Also write the log to a file |
+| `quarkus.log.file.path` | `quarkus.log` |  | Log file path, relative to the working directory of the service unless absolute |
+| `quarkus.log.file.rotation.max-file-size` | `10M` |  | Size at which the log file is rotated |
+| `quarkus.log.file.rotation.max-backup-index` | `5` |  | Number of rotated log files kept |
+
+`quarkus.log.min-level` is a build-time property (`DEBUG`): levels below it are compiled out, so enabling lower levels needs a rebuild.
+
+Logs go to stdout and are collected by journald: `journalctl -u carbonio-tasks`.
+
+To set logging through environment variables instead, create a separately named systemd drop-in, `/etc/systemd/system/carbonio-tasks.service.d/90-logging.conf`:
+
+```ini
+[Service]
+Environment=QUARKUS_LOG_LEVEL=DEBUG
+```
+
+Write every `%` as `%%`, then run `systemctl daemon-reload` and restart the service. Do not use `override.conf`: `--setup` rewrites it with the Consul token.
+
 ## Application Config
 
 Overridable by Consul KV
 
-| Key | Default | If not set |
-| --- | ------- | ---------- |
-| `carbonio-tasks/database/credentials/db-name` | *(not set)* | Crashes; but always set by database bootstrap |
-| `carbonio-tasks/database/credentials/db-password` | *(not set)* | Crashes; but always set by database bootstrap |
-| `carbonio-tasks/database/credentials/db-username` | *(not set)* | Crashes; but always set by database bootstrap |
-| `carbonio-tasks/database/db-pool-foreground-validation` | *(not set)* | 500ms (foreground validation enabled by default) |
-| `carbonio-tasks/database/db-pool-idle-timeout` | *(not set)* | Quarkus default: 5 minutes |
-| `carbonio-tasks/database/db-pool-leak-detection` | *(not set)* | Quarkus default: disabled |
-| `carbonio-tasks/database/db-pool-max-lifetime` | *(not set)* | Quarkus default: no limit |
-| `carbonio-tasks/database/db-pool-max-size` | *(not set)* | Quarkus default: 20 |
-| `carbonio-tasks/database/db-pool-min-size` | *(not set)* | Quarkus default: 0 |
-| `carbonio-tasks/server/idle-timeout` | *(not set)* | Quarkus default: 30s |
-| `carbonio-tasks/server/max-connections` | *(not set)* | Quarkus default: no limit |
-| `carbonio-tasks/server/max-threads` | *(not set)* | Quarkus default: 200 |
-| `carbonio-tasks/server/queue-size` | *(not set)* | Quarkus default: unbounded |
+| Key | Default | If not set | Description |
+| --- | ------- | ---------- | ----------- |
+| `carbonio-tasks/database/credentials/db-name` | *(not set)* | Crashes; but always set by database bootstrap |  |
+| `carbonio-tasks/database/credentials/db-password` | *(not set)* | Crashes; but always set by database bootstrap |  |
+| `carbonio-tasks/database/credentials/db-username` | *(not set)* | Crashes; but always set by database bootstrap |  |
+| `carbonio-tasks/database/db-pool-foreground-validation` | *(not set)* | 500ms (foreground validation enabled by default) | Idle time in milliseconds after which a connection is validated when borrowed |
+| `carbonio-tasks/database/db-pool-idle-timeout` | *(not set)* | Quarkus default: 5 minutes | Interval at which idle pooled connections are removed, in milliseconds |
+| `carbonio-tasks/database/db-pool-leak-detection` | *(not set)* | Quarkus default: disabled | Interval after which a connection held too long is reported as leaked, in milliseconds |
+| `carbonio-tasks/database/db-pool-max-lifetime` | *(not set)* | Quarkus default: no limit | Max lifetime of a pooled connection, in milliseconds |
+| `carbonio-tasks/database/db-pool-max-size` | *(not set)* | Quarkus default: 50 | Max connections in the database pool |
+| `carbonio-tasks/database/db-pool-min-size` | *(not set)* | Quarkus default: 0 | Min connections kept open in the database pool |
+| `carbonio-tasks/server/idle-timeout` | *(not set)* | Quarkus default: 30 minutes | Idle HTTP connection timeout, in seconds |
+| `carbonio-tasks/server/max-connections` | *(not set)* | Quarkus default: no limit | Max concurrent HTTP connections accepted by the server |
+| `carbonio-tasks/server/max-threads` | *(not set)* | Quarkus default: max(8 x CPUs, 200) | Max threads of the Quarkus worker pool that runs blocking HTTP endpoints and GraphQL; service-specific pools are not affected |
+| `carbonio-tasks/server/queue-size` | *(not set)* | Quarkus default: unbounded | Max requests queued waiting for a Quarkus worker thread; service-specific pools are not affected |
 
