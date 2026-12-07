@@ -1,3 +1,9 @@
+## [1.5.3](https://github.com/zextras/carbonio-tasks-ce/compare/v1.5.2...v1.5.3) (2026-12-07)
+
+### Bug Fixes
+
+* [CO-4972] adopt the config.properties rules of carbonio-quarkus-extensions and merge setup-configs.md into configs.md ([#192](https://github.com/zextras/carbonio-tasks-ce/issues/192)) ([a7dd161](https://github.com/zextras/carbonio-tasks-ce/commit/a7dd16114a7f14d8699385b04bf6c88a22fdf377))
+
 ## [1.5.2](https://github.com/zextras/carbonio-tasks-ce/compare/v1.5.1...v1.5.2) (2026-11-30)
 
 ### Bug Fixes
