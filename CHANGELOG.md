@@ -1,3 +1,9 @@
+## [1.5.4](https://github.com/zextras/carbonio-tasks-ce/compare/v1.5.3...v1.5.4) (2026-12-15)
+
+### Bug Fixes
+
+* **deps:** update all minor updates ([#165](https://github.com/zextras/carbonio-tasks-ce/issues/165)) ([6d15e44](https://github.com/zextras/carbonio-tasks-ce/commit/6d15e4472fbbc7de3e9af9b9024d82de79e6b521))
+
 ## [1.5.3](https://github.com/zextras/carbonio-tasks-ce/compare/v1.5.2...v1.5.3) (2026-12-07)
 
 ### Bug Fixes
