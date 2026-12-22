@@ -13,6 +13,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -88,44 +91,69 @@ public class TaskRepository implements PanacheRepositoryBase<Task, UUID> {
 
   public record ReminderCount(boolean upcoming, boolean allDay, long count) {}
 
+  public static final String COUNT_BY_STATUS_AND_PRIORITY_SQL =
+      "select status, priority, count(*) from task group by status, priority";
+
+  public static final String COUNT_REMINDERS_OUTSIDE_TRASH_SQL =
+      "select reminder_at > ?, coalesce(reminder_all_day, false), count(*) from task"
+          + " where reminder_at is not null and status <> 'TRASH' group by 1, 2";
+
+  public static final String COUNT_OWNERS_SQL =
+      "select count(distinct user_id) from task where status <> 'TRASH'";
+
+  public static final String COUNT_CREATORS_SINCE_SQL =
+      "select count(distinct user_id) from task where created_at >= ?";
+
   public List<StatusPriorityCount> countByStatusAndPriority() {
-    return getEntityManager()
-        .createQuery(
-            "select t.status, t.priority, count(t) from Task t group by t.status, t.priority",
-            Object[].class)
-        .getResultStream()
-        .map(row -> new StatusPriorityCount((Status) row[0], (Priority) row[1], (Long) row[2]))
-        .toList();
+    List<StatusPriorityCount> counts = new ArrayList<>();
+    for (Object[] row :
+        rows(getEntityManager().createNativeQuery(COUNT_BY_STATUS_AND_PRIORITY_SQL))) {
+      Status status = parse(Status.class, row[0]);
+      Priority priority = parse(Priority.class, row[1]);
+      if (status != null && priority != null) {
+        counts.add(new StatusPriorityCount(status, priority, ((Number) row[2]).longValue()));
+      }
+    }
+    return counts;
   }
 
   public List<ReminderCount> countRemindersOutsideTrash(Instant now) {
-    return getEntityManager()
-        .createQuery(
-            "select case when t.reminderAt > :now then true else false end,"
-                + " coalesce(t.reminderAllDay, false), count(t) from Task t"
-                + " where t.reminderAt is not null and t.status <> :trash"
-                + " group by 1, 2",
-            Object[].class)
-        .setParameter("now", now)
-        .setParameter("trash", Status.TRASH)
-        .getResultStream()
-        .map(row -> new ReminderCount((Boolean) row[0], (Boolean) row[1], (Long) row[2]))
+    return rows(
+            getEntityManager()
+                .createNativeQuery(COUNT_REMINDERS_OUTSIDE_TRASH_SQL)
+                .setParameter(1, LocalDateTime.ofInstant(now, ZoneOffset.UTC)))
+        .stream()
+        .map(
+            row ->
+                new ReminderCount(
+                    (Boolean) row[0], (Boolean) row[1], ((Number) row[2]).longValue()))
         .toList();
   }
 
   public long countOwners() {
-    return getEntityManager()
-        .createQuery(
-            "select count(distinct t.userId) from Task t where t.status <> :trash", Long.class)
-        .setParameter("trash", Status.TRASH)
-        .getSingleResult();
+    return ((Number) getEntityManager().createNativeQuery(COUNT_OWNERS_SQL).getSingleResult())
+        .longValue();
   }
 
   public long countCreatorsSince(Instant since) {
-    return getEntityManager()
-        .createQuery(
-            "select count(distinct t.userId) from Task t where t.createdAt >= :since", Long.class)
-        .setParameter("since", since)
-        .getSingleResult();
+    return ((Number)
+            getEntityManager()
+                .createNativeQuery(COUNT_CREATORS_SINCE_SQL)
+                .setParameter(1, LocalDateTime.ofInstant(since, ZoneOffset.UTC))
+                .getSingleResult())
+        .longValue();
+  }
+
+  @SuppressWarnings("unchecked")
+  private static List<Object[]> rows(jakarta.persistence.Query query) {
+    return query.getResultList();
+  }
+
+  private static <E extends Enum<E>> E parse(Class<E> type, Object value) {
+    try {
+      return Enum.valueOf(type, value.toString().trim());
+    } catch (IllegalArgumentException e) {
+      return null;
+    }
   }
 }

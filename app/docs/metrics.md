@@ -19,8 +19,21 @@ they are incremented only after the transaction of the request commits.
 | `carbonio_usage_tasks_owners` | | Distinct users owning at least one task not in the trash |
 | `carbonio_usage_tasks_active_creators_last30d` | | Distinct users who created a task in the last 30 days, trashed tasks included |
 
-Each query runs in its own transaction with a 120 s timeout. The table holds one row per task, so
-the queries scan it; no index was added for them.
+### Database cost
+
+Each query runs in its own transaction with a 120 s timeout. Without dedicated indexes every usage
+query would read the whole `task` table at each refresh, on every node. Migrations V3 to V6 add one
+index each, so every query is answered by an index-only scan of a much narrower structure:
+
+- `task_table_index_status_priority` on `(status, priority)`, for the tasks gauge;
+- `task_table_index_active_user_id`, a partial index on `user_id` over tasks not in the trash, for the owners gauge;
+- `task_table_index_created_at_user_id` on `created_at` including `user_id`, for the active creators gauge: it reads only the last 30 days;
+- `task_table_index_active_reminders`, a partial index on `reminder_at` including `reminder_all_day` over tasks with a reminder and not in the trash, for the reminders gauge.
+
+The queries are native SQL with the literal `'TRASH'`, so the planner can prove the partial index
+predicates; `UsageGaugeQueryPlanIT` fails if a query stops matching its index. The indexes are built
+by plain `CREATE INDEX IF NOT EXISTS` inside the migration transaction: writes on `task` wait while
+an index is built, which matters only for nodes still running during a multi-node upgrade.
 
 ## Counters
 
