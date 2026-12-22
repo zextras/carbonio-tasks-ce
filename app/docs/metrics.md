@@ -42,6 +42,12 @@ an index is built, which matters only for nodes still running during a multi-nod
 | `carbonio_tasks_creations_total` | `priority`, `reminder` | Tasks created, by priority and by presence of a reminder at creation (`true`, `false`) |
 | `carbonio_tasks_status_changes_total` | `from`, `to` | Status changes of existing tasks, through `updateTask` or `trashTask`: `open` to `complete` or `trash`, `complete` to `open` or `trash`. An update that keeps the status is not counted |
 
+## Unexpected exceptions
+
+| Metric | Labels | Meaning |
+| ------ | ------ | ------- |
+| `carbonio_unexpected_exceptions_total` | `api` (`graphql`), `call` (root field), `exception` (simple class name) | Exceptions nobody handled, counted once per root field and request where SmallRye hides them behind "System error" (for example `getTask` with an id that is not a UUID). Business errors (`GraphQLException`) and validation errors are not counted. The stack trace is logged at ERROR. Series appear at the first occurrence |
+
 ## Library metrics
 
 - GraphQL: `carbonio_graphql_operations_seconds_*` by `field`, `type`, `outcome`, `error`.

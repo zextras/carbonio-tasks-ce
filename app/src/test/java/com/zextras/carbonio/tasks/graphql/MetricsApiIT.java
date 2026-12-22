@@ -197,6 +197,53 @@ class MetricsApiIT extends AbstractTasksIT {
   }
 
   @Test
+  void anUnexpectedExceptionIsCountedOnceWithTheCallAndTheExceptionClass() {
+    String before = scrape();
+    double unexpected = unexpectedTotal(before);
+    Double getTask = unexpectedGetTask(before);
+
+    graphql("query { getTask(taskId: \\\"not-a-uuid\\\") { id } }");
+
+    String after = scrape();
+    Assertions.assertThat(unexpectedGetTask(after)).isEqualTo(getTask == null ? 1 : getTask + 1);
+    Assertions.assertThat(unexpectedTotal(after)).isEqualTo(unexpected + 1);
+  }
+
+  @Test
+  void businessAndValidationErrorsAreNotCounted() {
+    double unexpected = unexpectedTotal(scrape());
+
+    graphql("query { getTask(taskId: \\\"" + java.util.UUID.randomUUID() + "\\\") { id } }");
+    graphql("query { doesNotExist }");
+    graphql("query { findTasks { id } }");
+
+    Assertions.assertThat(unexpectedTotal(scrape())).isEqualTo(unexpected);
+  }
+
+  private static Double unexpectedGetTask(String body) {
+    return value(
+        body,
+        "carbonio_unexpected_exceptions_total",
+        "api",
+        "graphql",
+        "call",
+        "getTask",
+        "exception",
+        "IllegalArgumentException");
+  }
+
+  private static double unexpectedTotal(String body) {
+    double total = 0;
+    Matcher sample = SAMPLE.matcher(body);
+    while (sample.find()) {
+      if (sample.group(1).equals("carbonio_unexpected_exceptions_total")) {
+        total += Double.parseDouble(sample.group(4));
+      }
+    }
+    return total;
+  }
+
+  @Test
   void scrapeIsNotBehindTheGraphqlAuthentication() {
     RestAssured.given()
         .header("Accept", PROMETHEUS_TEXT)
