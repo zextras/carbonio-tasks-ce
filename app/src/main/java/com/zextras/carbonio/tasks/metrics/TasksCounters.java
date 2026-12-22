@@ -63,7 +63,8 @@ public class TasksCounters {
                         .put(
                             to,
                             Counter.builder(STATUS_CHANGES)
-                                .description("Status changes of existing tasks, by old and new status")
+                                .description(
+                                    "Status changes of existing tasks, by old and new status")
                                 .tag("from", label(from))
                                 .tag("to", label(to))
                                 .register(meterRegistry))));
@@ -73,8 +74,7 @@ public class TasksCounters {
     creations.get(creation.priority()).get(creation.reminder()).increment();
   }
 
-  void onStatusChange(
-      @Observes(during = TransactionPhase.AFTER_SUCCESS) TaskStatusChange change) {
+  void onStatusChange(@Observes(during = TransactionPhase.AFTER_SUCCESS) TaskStatusChange change) {
     Map<Status, Counter> byTarget = statusChanges.get(change.from());
     Counter counter = byTarget == null ? null : byTarget.get(change.to());
     if (counter != null) {

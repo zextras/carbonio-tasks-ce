@@ -59,6 +59,11 @@ class TasksCountersTest {
   }
 
   private double changes(String from, String to) {
-    return registry.get(TasksCounters.STATUS_CHANGES).tag("from", from).tag("to", to).counter().count();
+    return registry
+        .get(TasksCounters.STATUS_CHANGES)
+        .tag("from", from)
+        .tag("to", to)
+        .counter()
+        .count();
   }
 }

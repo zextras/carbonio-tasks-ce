@@ -48,7 +48,13 @@ class MetricsApiIT extends AbstractTasksIT {
     for (String priority : new String[] {"low", "medium", "high"}) {
       for (String reminder : new String[] {"true", "false"}) {
         Assertions.assertThat(
-                value(body, "carbonio_tasks_creations_total", "priority", priority, "reminder", reminder))
+                value(
+                    body,
+                    "carbonio_tasks_creations_total",
+                    "priority",
+                    priority,
+                    "reminder",
+                    reminder))
             .isNotNull();
       }
     }
@@ -82,12 +88,10 @@ class MetricsApiIT extends AbstractTasksIT {
                     + reminderAt
                     + ", reminderAllDay: false}) { id } }")
             .get("createTask");
-    String plain = graphql("mutation { createTask(newTask: {title: \\\"plain\\\"}) { id } }")
-        .get("createTask");
-    graphql(
-        "mutation { createTask(newTask: {title: \\\""
-            + "x".repeat(1025)
-            + "\\\"}) { id } }");
+    String plain =
+        graphql("mutation { createTask(newTask: {title: \\\"plain\\\"}) { id } }")
+            .get("createTask");
+    graphql("mutation { createTask(newTask: {title: \\\"" + "x".repeat(1025) + "\\\"}) { id } }");
 
     graphql(update(plain, "COMPLETE"));
     graphql(update(plain, "COMPLETE"));
@@ -101,7 +105,8 @@ class MetricsApiIT extends AbstractTasksIT {
             value(after, "carbonio_tasks_creations_total", "priority", "high", "reminder", "true"))
         .isEqualTo(highWithReminder + 1);
     Assertions.assertThat(
-            value(after, "carbonio_tasks_creations_total", "priority", "medium", "reminder", "false"))
+            value(
+                after, "carbonio_tasks_creations_total", "priority", "medium", "reminder", "false"))
         .isEqualTo(mediumWithout + 1);
     Assertions.assertThat(
             value(after, "carbonio_tasks_status_changes_total", "from", "open", "to", "complete"))
@@ -151,22 +156,41 @@ class MetricsApiIT extends AbstractTasksIT {
     String body;
     while (true) {
       body = scrape();
-      if (Double.valueOf(1).equals(value(body, "carbonio_usage_tasks_tasks", "status", "trash", "priority", "medium"))
-          && Double.valueOf(2).equals(value(body, "carbonio_usage_tasks_tasks", "status", "open", "priority", "high"))
-          && Double.valueOf(1).equals(value(body, "carbonio_usage_tasks_tasks", "status", "complete", "priority", "low"))) {
+      if (Double.valueOf(1)
+              .equals(
+                  value(
+                      body, "carbonio_usage_tasks_tasks", "status", "trash", "priority", "medium"))
+          && Double.valueOf(2)
+              .equals(
+                  value(body, "carbonio_usage_tasks_tasks", "status", "open", "priority", "high"))
+          && Double.valueOf(1)
+              .equals(
+                  value(
+                      body,
+                      "carbonio_usage_tasks_tasks",
+                      "status",
+                      "complete",
+                      "priority",
+                      "low"))) {
         break;
       }
-      Assertions.assertThat(System.nanoTime()).as("usage gauges not refreshed").isLessThan(deadline);
+      Assertions.assertThat(System.nanoTime())
+          .as("usage gauges not refreshed")
+          .isLessThan(deadline);
       Thread.sleep(500);
     }
 
-    Assertions.assertThat(value(body, "carbonio_usage_tasks_tasks", "status", "open", "priority", "low"))
+    Assertions.assertThat(
+            value(body, "carbonio_usage_tasks_tasks", "status", "open", "priority", "low"))
         .isEqualTo(0);
-    Assertions.assertThat(value(body, "carbonio_usage_tasks_reminders", "state", "upcoming", "all_day", "true"))
+    Assertions.assertThat(
+            value(body, "carbonio_usage_tasks_reminders", "state", "upcoming", "all_day", "true"))
         .isEqualTo(1);
-    Assertions.assertThat(value(body, "carbonio_usage_tasks_reminders", "state", "past", "all_day", "false"))
+    Assertions.assertThat(
+            value(body, "carbonio_usage_tasks_reminders", "state", "past", "all_day", "false"))
         .isEqualTo(1);
-    Assertions.assertThat(value(body, "carbonio_usage_tasks_reminders", "state", "upcoming", "all_day", "false"))
+    Assertions.assertThat(
+            value(body, "carbonio_usage_tasks_reminders", "state", "upcoming", "all_day", "false"))
         .isEqualTo(0);
     Assertions.assertThat(value(body, "carbonio_usage_tasks_owners")).isEqualTo(1);
     Assertions.assertThat(value(body, "carbonio_usage_tasks_active_creators_last30d")).isEqualTo(1);
@@ -174,11 +198,19 @@ class MetricsApiIT extends AbstractTasksIT {
 
   @Test
   void scrapeIsNotBehindTheGraphqlAuthentication() {
-    RestAssured.given().header("Accept", PROMETHEUS_TEXT).get("/internal/metrics").then().statusCode(200);
+    RestAssured.given()
+        .header("Accept", PROMETHEUS_TEXT)
+        .get("/internal/metrics")
+        .then()
+        .statusCode(200);
   }
 
   private static String update(String taskId, String status) {
-    return "mutation { updateTask(updateTask: {id: \\\"" + taskId + "\\\", status: " + status + "}) { id } }";
+    return "mutation { updateTask(updateTask: {id: \\\""
+        + taskId
+        + "\\\", status: "
+        + status
+        + "}) { id } }";
   }
 
   private static Map<String, String> graphql(String query) {
