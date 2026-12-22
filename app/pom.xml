@@ -32,7 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-only
   <properties>
     <assertj.version>3.27.7</assertj.version>
     <archunit.version>1.5.1</archunit.version>
-    <carbonio-quarkus-extensions.version>1.18.0</carbonio-quarkus-extensions.version>
+    <carbonio-quarkus-extensions.version>1.18.2-227.56b05216-SNAPSHOT</carbonio-quarkus-extensions.version>
   </properties>
 
   <dependencies>
@@ -50,6 +50,11 @@ SPDX-License-Identifier: AGPL-3.0-only
     <dependency>
       <groupId>com.zextras.carbonio.quarkus</groupId>
       <artifactId>carbonio-quarkus-extensions-graphql</artifactId>
+      <version>${carbonio-quarkus-extensions.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.zextras.carbonio.quarkus</groupId>
+      <artifactId>carbonio-quarkus-extensions-metrics</artifactId>
       <version>${carbonio-quarkus-extensions.version}</version>
     </dependency>
 

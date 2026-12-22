@@ -33,6 +33,7 @@ Overridable by `/etc/carbonio/tasks/config.properties`
 
 | Key | Default | Description |
 | --- | ------- | ----------- |
+| `carbonio.metrics.usage.refresh-interval` | `1h` | Refresh interval of every usage gauge. Read at startup: change it and restart. Quarkus duration such as 1h, 30m or PT6H, at least one second. Required when the service defines usage gauges |
 | `carbonio.postgresql.host` | `127.78.0.16` | Host of the PostgreSQL upstream (sidecar) |
 | `carbonio.postgresql.port` | `20000` | Port of the PostgreSQL upstream (sidecar) |
 | `carbonio.service-discover.host` | `127.0.0.1` | Host of the local Consul agent |

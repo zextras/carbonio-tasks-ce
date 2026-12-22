@@ -83,4 +83,49 @@ public class TaskRepository implements PanacheRepositoryBase<Task, UUID> {
 
     return find(query.toString(), params.toArray()).list();
   }
+
+  public record StatusPriorityCount(Status status, Priority priority, long count) {}
+
+  public record ReminderCount(boolean upcoming, boolean allDay, long count) {}
+
+  public List<StatusPriorityCount> countByStatusAndPriority() {
+    return getEntityManager()
+        .createQuery(
+            "select t.status, t.priority, count(t) from Task t group by t.status, t.priority",
+            Object[].class)
+        .getResultStream()
+        .map(row -> new StatusPriorityCount((Status) row[0], (Priority) row[1], (Long) row[2]))
+        .toList();
+  }
+
+  public List<ReminderCount> countRemindersOutsideTrash(Instant now) {
+    return getEntityManager()
+        .createQuery(
+            "select case when t.reminderAt > :now then true else false end,"
+                + " coalesce(t.reminderAllDay, false), count(t) from Task t"
+                + " where t.reminderAt is not null and t.status <> :trash"
+                + " group by 1, 2",
+            Object[].class)
+        .setParameter("now", now)
+        .setParameter("trash", Status.TRASH)
+        .getResultStream()
+        .map(row -> new ReminderCount((Boolean) row[0], (Boolean) row[1], (Long) row[2]))
+        .toList();
+  }
+
+  public long countOwners() {
+    return getEntityManager()
+        .createQuery(
+            "select count(distinct t.userId) from Task t where t.status <> :trash", Long.class)
+        .setParameter("trash", Status.TRASH)
+        .getSingleResult();
+  }
+
+  public long countCreatorsSince(Instant since) {
+    return getEntityManager()
+        .createQuery(
+            "select count(distinct t.userId) from Task t where t.createdAt >= :since", Long.class)
+        .setParameter("since", since)
+        .getSingleResult();
+  }
 }

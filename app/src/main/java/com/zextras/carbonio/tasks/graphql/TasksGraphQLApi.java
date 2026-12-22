@@ -15,7 +15,10 @@ import com.zextras.carbonio.tasks.graphql.types.NewTaskInput;
 import com.zextras.carbonio.tasks.graphql.types.ServiceInfo;
 import com.zextras.carbonio.tasks.graphql.types.TaskResponse;
 import com.zextras.carbonio.tasks.graphql.types.UpdateTaskInput;
+import com.zextras.carbonio.tasks.metrics.TasksCounters.TaskCreation;
+import com.zextras.carbonio.tasks.metrics.TasksCounters.TaskStatusChange;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import java.time.Instant;
 import java.util.List;
@@ -43,6 +46,10 @@ public class TasksGraphQLApi {
   @Inject TaskRepository taskRepository;
 
   @Inject RequestContext requestContext;
+
+  @Inject Event<TaskCreation> taskCreations;
+
+  @Inject Event<TaskStatusChange> taskStatusChanges;
 
   // ──────────────────────────── Queries ────────────────────────────
 
@@ -107,6 +114,7 @@ public class TasksGraphQLApi {
             reminderAt,
             newTask.getReminderAllDay());
 
+    taskCreations.fire(new TaskCreation(created.getPriority(), reminderAt != null));
     return toTaskResponse(created);
   }
 
@@ -132,6 +140,7 @@ public class TasksGraphQLApi {
                         String.format(ErrorMessages.TASK_NOT_FOUND, updateTask.getId()),
                         GraphQLException.ExceptionType.DataFetchingException));
 
+    Status previousStatus = task.getStatus();
     if (updateTask.getTitle() != null) task.setTitle(updateTask.getTitle());
     if (updateTask.getDescription() != null) task.setDescription(updateTask.getDescription());
     if (updateTask.getPriority() != null) task.setPriority(updateTask.getPriority());
@@ -150,6 +159,9 @@ public class TasksGraphQLApi {
       }
     }
 
+    if (task.getStatus() != previousStatus) {
+      taskStatusChanges.fire(new TaskStatusChange(previousStatus, task.getStatus()));
+    }
     return toTaskResponse(task);
   }
 
@@ -169,7 +181,9 @@ public class TasksGraphQLApi {
                         String.format(ErrorMessages.TASK_NOT_FOUND, taskId),
                         GraphQLException.ExceptionType.DataFetchingException));
 
+    Status previousStatus = task.getStatus();
     task.setStatus(Status.TRASH);
+    taskStatusChanges.fire(new TaskStatusChange(previousStatus, Status.TRASH));
     return taskId;
   }
 

@@ -138,6 +138,7 @@ public class StackTestResource implements QuarkusTestResourceLifecycleManager {
         Map.ofEntries(
             // Service identity
             Map.entry("networking-config.carbonio.service.host", "localhost"),
+            Map.entry("networking-config.carbonio.metrics.usage.refresh-interval", "1s"),
             // Consul (tasks-ce service discovery) → WireMock acting as consul
             Map.entry("networking-config.carbonio.service-discover.host", wireMock.getHost()),
             Map.entry(
