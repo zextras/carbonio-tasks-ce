@@ -1,7 +1,7 @@
 # Metrics
 
 Scraped from `GET /internal/metrics`, published to Prometheus by the sidecar `expose` path on port
-21503 (Consul meta `prom_port`, tag `prometheus-exporter`). The `carbonio-proxy` intention denies
+21511 (Consul meta `prom_port`, tag `prometheus-exporter`). The `carbonio-proxy` intention denies
 `/internal`, so the endpoint is not reachable through the public proxy. Every series carries
 `service="carbonio-tasks"`.
 
