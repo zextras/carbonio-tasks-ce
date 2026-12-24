@@ -24,7 +24,6 @@ import java.util.function.Supplier;
 @ApplicationScoped
 public class TasksUsageGauges implements UsageMetrics {
 
-  private static final Duration ACTIVE_WINDOW = Duration.ofDays(30);
   private static final int QUERY_TIMEOUT_SECONDS = 120;
 
   private enum ReminderState {
@@ -58,10 +57,16 @@ public class TasksUsageGauges implements UsageMetrics {
         .gauge("carbonio.usage.tasks.owners")
         .description("Distinct users owning at least one task not in the trash")
         .value(() -> inNewTransaction(taskRepository::countOwners));
-    gauges
-        .gauge("carbonio.usage.tasks.active.creators.last30d")
-        .description("Distinct users who created a task in the last 30 days")
-        .value(this::activeCreators);
+    for (int days : new int[] {1, 7, 30}) {
+      gauges
+          .gauge("carbonio.usage.tasks.active.users.last" + days + "d")
+          .description(
+              "Distinct active users in the last "
+                  + days
+                  + (days == 1 ? " day" : " days")
+                  + ": users who created a task")
+          .value(() -> activeUsers(Duration.ofDays(days)));
+    }
   }
 
   Map<Tags, Long> tasksByStatusAndPriority() {
@@ -96,8 +101,8 @@ public class TasksUsageGauges implements UsageMetrics {
     return rows;
   }
 
-  long activeCreators() {
-    Instant since = clock.instant().minus(ACTIVE_WINDOW);
+  long activeUsers(Duration window) {
+    Instant since = clock.instant().minus(window);
     return inNewTransaction(() -> taskRepository.countCreatorsSince(since));
   }
 

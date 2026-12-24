@@ -17,7 +17,7 @@ they are incremented only after the transaction of the request commits.
 | `carbonio_usage_tasks_tasks` | `status`, `priority` | Tasks by `status` (`open`, `complete`, `trash`) and `priority` (`low`, `medium`, `high`). Every combination exists, at 0 when empty |
 | `carbonio_usage_tasks_reminders` | `state`, `all_day` | Reminders of tasks not in the trash. `state`: `upcoming` (reminder time in the future) or `past`. `all_day`: `true` or `false` |
 | `carbonio_usage_tasks_owners` | | Distinct users owning at least one task not in the trash |
-| `carbonio_usage_tasks_active_creators_last30d` | | Distinct users who created a task in the last 30 days, trashed tasks included |
+| `carbonio_usage_tasks_active_users_last1d`, `_last7d`, `_last30d` | | Distinct active users in the last 1, 7 or 30 days. Active means the user created a task in the window, trashed tasks included |
 
 ### Database cost
 
@@ -27,7 +27,7 @@ index each, so every query is answered by an index-only scan of a much narrower 
 
 - `task_table_index_status_priority` on `(status, priority)`, for the tasks gauge;
 - `task_table_index_active_user_id`, a partial index on `user_id` over tasks not in the trash, for the owners gauge;
-- `task_table_index_created_at_user_id` on `created_at` including `user_id`, for the active creators gauge: it reads only the last 30 days;
+- `task_table_index_created_at_user_id` on `created_at` including `user_id`, for the active users gauges: each reads only its window, at most the last 30 days;
 - `task_table_index_active_reminders`, a partial index on `reminder_at` including `reminder_all_day` over tasks with a reminder and not in the trash, for the reminders gauge.
 
 The queries are native SQL with the literal `'TRASH'`, so the planner can prove the partial index

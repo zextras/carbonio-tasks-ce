@@ -43,7 +43,9 @@ class MetricsApiIT extends AbstractTasksIT {
         .contains("carbonio_usage_tasks_tasks{")
         .contains("carbonio_usage_tasks_reminders{")
         .contains("carbonio_usage_tasks_owners{")
-        .contains("carbonio_usage_tasks_active_creators_last30d{")
+        .contains("carbonio_usage_tasks_active_users_last1d{")
+        .contains("carbonio_usage_tasks_active_users_last7d{")
+        .contains("carbonio_usage_tasks_active_users_last30d{")
         .contains("service=\"carbonio-tasks\"");
     for (String priority : new String[] {"low", "medium", "high"}) {
       for (String reminder : new String[] {"true", "false"}) {
@@ -193,7 +195,9 @@ class MetricsApiIT extends AbstractTasksIT {
             value(body, "carbonio_usage_tasks_reminders", "state", "upcoming", "all_day", "false"))
         .isEqualTo(0);
     Assertions.assertThat(value(body, "carbonio_usage_tasks_owners")).isEqualTo(1);
-    Assertions.assertThat(value(body, "carbonio_usage_tasks_active_creators_last30d")).isEqualTo(1);
+    Assertions.assertThat(value(body, "carbonio_usage_tasks_active_users_last1d")).isEqualTo(1);
+    Assertions.assertThat(value(body, "carbonio_usage_tasks_active_users_last7d")).isEqualTo(1);
+    Assertions.assertThat(value(body, "carbonio_usage_tasks_active_users_last30d")).isEqualTo(1);
   }
 
   @Test
