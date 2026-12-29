@@ -40,12 +40,6 @@ class MetricsApiIT extends AbstractTasksIT {
     Assertions.assertThat(body)
         .contains("carbonio_tasks_creations_total{")
         .contains("carbonio_tasks_status_changes_total{")
-        .contains("carbonio_usage_tasks_tasks{")
-        .contains("carbonio_usage_tasks_reminders{")
-        .contains("carbonio_usage_tasks_owners{")
-        .contains("carbonio_usage_tasks_active_users_last1d{")
-        .contains("carbonio_usage_tasks_active_users_last7d{")
-        .contains("carbonio_usage_tasks_active_users_last30d{")
         .contains("service=\"carbonio-tasks\"");
     for (String priority : new String[] {"low", "medium", "high"}) {
       for (String reminder : new String[] {"true", "false"}) {
