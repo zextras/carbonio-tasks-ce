@@ -1,3 +1,9 @@
+## [1.6.0](https://github.com/zextras/carbonio-tasks-ce/compare/v1.5.4...v1.6.0) (2026-12-29)
+
+### Features
+
+* [CO-5084] expose Tasks usage and operation metrics ([#203](https://github.com/zextras/carbonio-tasks-ce/issues/203)) ([068c270](https://github.com/zextras/carbonio-tasks-ce/commit/068c270f1bf5f129cd0f8afca0b08f6803b4cf0b))
+
 ## [1.5.4](https://github.com/zextras/carbonio-tasks-ce/compare/v1.5.3...v1.5.4) (2026-12-15)
 
 ### Bug Fixes
