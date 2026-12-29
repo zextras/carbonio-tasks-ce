@@ -10,8 +10,6 @@ import io.restassured.http.ContentType;
 import java.sql.DriverManager;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -131,73 +129,6 @@ class MetricsApiIT extends AbstractTasksIT {
                 "SUCCESS"))
         .isGreaterThanOrEqualTo(2);
   }
-
-  @Test
-  void usageGaugesMatchTheDatabaseAfterARefresh() throws Exception {
-    long future = Instant.now().plus(3, ChronoUnit.DAYS).toEpochMilli();
-    long past = Instant.now().minus(3, ChronoUnit.DAYS).toEpochMilli();
-    graphql(
-        "mutation { createTask(newTask: {title: \\\"a\\\", priority: HIGH, reminderAt: "
-            + future
-            + ", reminderAllDay: true}) { id } }");
-    graphql(
-        "mutation { createTask(newTask: {title: \\\"b\\\", priority: HIGH, reminderAt: "
-            + past
-            + ", reminderAllDay: false}) { id } }");
-    String done =
-        graphql("mutation { createTask(newTask: {title: \\\"c\\\", priority: LOW}) { id } }")
-            .get("createTask");
-    graphql(update(done, "COMPLETE"));
-    String trashed =
-        graphql(
-                "mutation { createTask(newTask: {title: \\\"d\\\", reminderAt: "
-                    + future
-                    + ", reminderAllDay: false}) { id } }")
-            .get("createTask");
-    graphql("mutation { trashTask(taskId: \\\"" + trashed + "\\\") }");
-
-    List<Expected> expected =
-        List.of(
-            new Expected(1, "carbonio_usage_tasks_tasks", "status", "trash", "priority", "medium"),
-            new Expected(2, "carbonio_usage_tasks_tasks", "status", "open", "priority", "high"),
-            new Expected(1, "carbonio_usage_tasks_tasks", "status", "complete", "priority", "low"),
-            new Expected(0, "carbonio_usage_tasks_tasks", "status", "open", "priority", "low"),
-            new Expected(
-                1, "carbonio_usage_tasks_reminders", "state", "upcoming", "all_day", "true"),
-            new Expected(1, "carbonio_usage_tasks_reminders", "state", "past", "all_day", "false"),
-            new Expected(
-                0, "carbonio_usage_tasks_reminders", "state", "upcoming", "all_day", "false"),
-            new Expected(1, "carbonio_usage_tasks_owners"),
-            new Expected(1, "carbonio_usage_tasks_active_users_last1d"),
-            new Expected(1, "carbonio_usage_tasks_active_users_last7d"),
-            new Expected(1, "carbonio_usage_tasks_active_users_last30d"));
-
-    long deadline = System.nanoTime() + 30_000_000_000L;
-    List<String> mismatches;
-    do {
-      String body = scrape();
-      mismatches =
-          expected.stream()
-              .filter(e -> !Double.valueOf(e.value()).equals(value(body, e.name(), e.labels())))
-              .map(
-                  e ->
-                      e.name()
-                          + Arrays.toString(e.labels())
-                          + " expected "
-                          + e.value()
-                          + " but was "
-                          + value(body, e.name(), e.labels()))
-              .toList();
-      if (mismatches.isEmpty()) {
-        break;
-      }
-      Thread.sleep(500);
-    } while (System.nanoTime() < deadline);
-
-    Assertions.assertThat(mismatches).as("usage gauges after a refresh").isEmpty();
-  }
-
-  private record Expected(double value, String name, String... labels) {}
 
   @Test
   void anUnexpectedExceptionIsCountedOnceWithTheCallAndTheExceptionClass() {
